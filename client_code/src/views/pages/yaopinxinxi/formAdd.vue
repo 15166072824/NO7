@@ -78,6 +78,14 @@
 					</el-form-item>
 				</el-col>
 
+				<el-col :span="12">
+					<el-form-item label="最低库存阈值" prop="zuidi_kucun_yuzhi">
+						<el-input class="list_inp" v-model.number="form.zuidi_kucun_yuzhi" placeholder="最低库存阈值"
+							 type="number" 							:readonly="!isAdd||disabledForm.zuidi_kucun_yuzhi?true:false" />
+						<div class="form_tip">当库存低于此数值时将触发预警</div>
+					</el-form-item>
+				</el-col>
+
 			</el-row>
 			<div class="formModel_btn_box">
 				<el-button class="formModel_cancel" @click="backClick">取消</el-button>
@@ -130,6 +138,7 @@
 		kucun: 0,
 		xinzengshijian: '',
 		beizhu: '',
+		zuidi_kucun_yuzhi: 0,
 	})
 	const formRef = ref(null)
 	const id = ref(0)
@@ -143,6 +152,7 @@
 		kucun : false,
 		xinzengshijian : false,
 		beizhu : false,
+		zuidi_kucun_yuzhi : false,
 	})
 	const isAdd = ref(false)
 	//表单验证
@@ -167,6 +177,9 @@
 		xinzengshijian: [
 		],
 		beizhu: [
+		],
+		zuidi_kucun_yuzhi: [
+			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
 		],
 	})
 	//methods
@@ -245,6 +258,11 @@
 				if(x=='beizhu'){
 					form.value.beizhu = row[x];
 					disabledForm.value.beizhu = true;
+					continue;
+				}
+				if(x=='zuidi_kucun_yuzhi'){
+					form.value.zuidi_kucun_yuzhi = row[x];
+					disabledForm.value.zuidi_kucun_yuzhi = true;
 					continue;
 				}
 			}
@@ -396,6 +414,14 @@
 				}
 			}
 		}
+	}
+	
+	// 表单提示
+	.form_tip {
+		font-size: 12px;
+		color: #909399;
+		margin-top: 5px;
+		line-height: 1.2;
 	}
 	// 表单
 	.add_form{

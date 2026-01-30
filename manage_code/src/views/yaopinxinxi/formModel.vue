@@ -56,6 +56,15 @@
 					</el-col>
 
 					<el-col :span="24">
+						<el-form-item label="最低库存阈值" prop="zuidi_kucun_yuzhi">
+							<el-input class="list_inp" v-model.number="form.zuidi_kucun_yuzhi" placeholder="最低库存阈值"
+                                type="number"
+								:readonly="!isAdd||disabledForm.zuidi_kucun_yuzhi?true:false" />
+							<div class="form_tip">当库存低于此数值时将触发预警</div>
+						</el-form-item>
+					</el-col>
+
+					<el-col :span="24">
 						<el-form-item label="新增时间" prop="xinzengshijian">
 							<el-date-picker
 								class="list_date"
@@ -118,6 +127,7 @@
         youxiaoqi : false,
         danjia : false,
         kucun : false,
+        zuidi_kucun_yuzhi : false,
         xinzengshijian : false,
         beizhu : false,
 	})
@@ -141,6 +151,9 @@
 		],
 		kucun: [
 			{required: true,message: '请输入',trigger: 'blur'}, 
+			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
+		],
+		zuidi_kucun_yuzhi: [
 			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
 		],
 		xinzengshijian: [
@@ -389,6 +402,12 @@
 				}
 				//日期选择器
 				.list_date {
+				}
+				// 表单提示
+				.form_tip {
+					font-size: 12px;
+					color: #909399;
+					margin-top: 5px;
 				}
 			}
 		}
