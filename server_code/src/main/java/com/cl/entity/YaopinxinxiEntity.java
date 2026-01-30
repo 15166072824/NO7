@@ -103,6 +103,26 @@ public class YaopinxinxiEntity<T> implements Serializable {
 					
 	private String beizhu;
 	
+	/**
+	 * 最低库存阈值
+	 */
+					
+	private Integer zuidiKucunYuzhi;
+	
+	/**
+	 * 预警状态(正常/低库存/即将过期)
+	 */
+					
+	private String yujingZhuangtai;
+	
+	/**
+	 * 最后预警时间
+	 */
+				
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat 		
+	private Date yujingShijian;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +236,42 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	 */
 	public String getBeizhu() {
 		return beizhu;
+	}
+	/**
+	 * 设置：最低库存阈值
+	 */
+	public void setZuidiKucunYuzhi(Integer zuidiKucunYuzhi) {
+		this.zuidiKucunYuzhi = zuidiKucunYuzhi;
+	}
+	/**
+	 * 获取：最低库存阈值
+	 */
+	public Integer getZuidiKucunYuzhi() {
+		return zuidiKucunYuzhi;
+	}
+	/**
+	 * 设置：预警状态(正常/低库存/即将过期)
+	 */
+	public void setYujingZhuangtai(String yujingZhuangtai) {
+		this.yujingZhuangtai = yujingZhuangtai;
+	}
+	/**
+	 * 获取：预警状态(正常/低库存/即将过期)
+	 */
+	public String getYujingZhuangtai() {
+		return yujingZhuangtai;
+	}
+	/**
+	 * 设置：最后预警时间
+	 */
+	public void setYujingShijian(Date yujingShijian) {
+		this.yujingShijian = yujingShijian;
+	}
+	/**
+	 * 获取：最后预警时间
+	 */
+	public Date getYujingShijian() {
+		return yujingShijian;
 	}
 
 }

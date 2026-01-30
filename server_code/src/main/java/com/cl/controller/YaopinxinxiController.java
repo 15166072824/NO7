@@ -3,7 +3,11 @@ package com.cl.controller;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -29,11 +33,20 @@ import com.cl.entity.view.YaopinxinxiView;
 
 import com.cl.service.YaopinxinxiService;
 import com.cl.service.TokenService;
+import com.cl.service.KucunYujingJiluService;
+import com.cl.service.CaigouJianyiQingdanService;
+import com.cl.service.RukujiluService;
+import com.cl.service.ChukujiluService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
+
+import com.cl.entity.KucunYujingJiluEntity;
+import com.cl.entity.CaigouJianyiQingdanEntity;
+import com.cl.entity.RukujiluEntity;
+import com.cl.entity.ChukujiluEntity;
 
 /**
  * 药品信息
@@ -47,6 +60,18 @@ import com.cl.utils.CommonUtil;
 public class YaopinxinxiController {
     @Autowired
     private YaopinxinxiService yaopinxinxiService;
+    
+    @Autowired
+    private KucunYujingJiluService kucunYujingJiluService;
+    
+    @Autowired
+    private CaigouJianyiQingdanService caigouJianyiQingdanService;
+    
+    @Autowired
+    private RukujiluService rukujiluService;
+    
+    @Autowired
+    private ChukujiluService chukujiluService;
 
 
 
@@ -380,7 +405,260 @@ public class YaopinxinxiController {
         int count = yaopinxinxiService.selectCount(MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yaopinxinxi), params), params));
         return R.ok().put("data", count);
     }
-
-
+    
+    /**
+     * 刷新库存预警
+     */
+    @RequestMapping("/refreshAlert")
+    @SysLog("刷新库存预警")
+    public R refreshAlert(HttpServletRequest request){
+        try {
+            // 获取所有药品信息
+            List<YaopinxinxiEntity> yaopinList = yaopinxinxiService.selectList(new EntityWrapper<YaopinxinxiEntity>());
+            
+            // 当前时间
+            Date now = new Date();
+            
+            // 遍历所有药品，检查库存和有效期
+            for (YaopinxinxiEntity yaopin : yaopinList) {
+                // 检查库存预警
+                if (yaopin.getZuidiKucunYuzhi() != null && yaopin.getZuidiKucunYuzhi() > 0) {
+                    if (yaopin.getKucun() < yaopin.getZuidiKucunYuzhi()) {
+                        // 库存低于阈值，创建预警记录
+                        KucunYujingJiluEntity yujing = new KucunYujingJiluEntity();
+                        yujing.setYaopinId(yaopin.getId());
+                        yujing.setYaopinmingcheng(yaopin.getYaopinmingcheng());
+                        yujing.setDangqianKucun(yaopin.getKucun());
+                        yujing.setYujingShijian(now);
+                        yujing.setYujingLeixing("低库存");
+                        yujing.setYujingZhuangtai("未处理");
+                        
+                        // 检查是否已有相同的未处理预警
+                        EntityWrapper<KucunYujingJiluEntity> ew = new EntityWrapper<>();
+                        ew.eq("yaopin_id", yaopin.getId());
+                        ew.eq("yujing_leixing", "低库存");
+                        ew.eq("yujing_zhuangtai", "未处理");
+                        List<KucunYujingJiluEntity> existYujing = kucunYujingJiluService.selectList(ew);
+                        
+                        if (existYujing.isEmpty()) {
+                            kucunYujingJiluService.insert(yujing);
+                        }
+                        
+                        // 更新药品预警状态
+                        yaopin.setYujingZhuangtai("低库存");
+                        yaopin.setYujingShijian(now);
+                        yaopinxinxiService.updateById(yaopin);
+                    } else {
+                        // 库存正常，更新药品预警状态
+                        yaopin.setYujingZhuangtai("正常");
+                        yaopinxinxiService.updateById(yaopin);
+                    }
+                }
+                
+                // 检查有效期预警（假设有效期格式为yyyy-MM-dd）
+                if (yaopin.getYouxiaoqi() != null && !yaopin.getYouxiaoqi().isEmpty()) {
+                    try {
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                        Date youxiaoqiDate = sdf.parse(yaopin.getYouxiaoqi());
+                        
+                        // 计算距离过期还有多少天
+                        long diff = youxiaoqiDate.getTime() - now.getTime();
+                        int days = (int) (diff / (1000 * 60 * 60 * 24));
+                        
+                        // 如果距离过期不足30天，创建预警
+                        if (days > 0 && days <= 30) {
+                            KucunYujingJiluEntity yujing = new KucunYujingJiluEntity();
+                            yujing.setYaopinId(yaopin.getId());
+                            yujing.setYaopinmingcheng(yaopin.getYaopinmingcheng());
+                            yujing.setDangqianKucun(yaopin.getKucun());
+                            yujing.setYujingShijian(now);
+                            yujing.setYujingLeixing("即将过期");
+                            yujing.setYujingZhuangtai("未处理");
+                            
+                            // 检查是否已有相同的未处理预警
+                            EntityWrapper<KucunYujingJiluEntity> ew = new EntityWrapper<>();
+                            ew.eq("yaopin_id", yaopin.getId());
+                            ew.eq("yujing_leixing", "即将过期");
+                            ew.eq("yujing_zhuangtai", "未处理");
+                            List<KucunYujingJiluEntity> existYujing = kucunYujingJiluService.selectList(ew);
+                            
+                            if (existYujing.isEmpty()) {
+                                kucunYujingJiluService.insert(yujing);
+                            }
+                            
+                            // 更新药品预警状态
+                            yaopin.setYujingZhuangtai("即将过期");
+                            yaopin.setYujingShijian(now);
+                            yaopinxinxiService.updateById(yaopin);
+                        }
+                    } catch (ParseException e) {
+                        // 忽略日期解析错误
+                    }
+                }
+            }
+            
+            return R.ok("库存预警刷新成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return R.error("库存预警刷新失败：" + e.getMessage());
+        }
+    }
+    
+    /**
+     * 生成采购建议清单
+     */
+    @RequestMapping("/generatePurchaseList")
+    @SysLog("生成采购建议清单")
+    public R generatePurchaseList(HttpServletRequest request){
+        try {
+            // 获取所有库存低于阈值的药品
+            EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<>();
+            ew.gt("zuidi_kucun_yuzhi", 0); // 最低库存阈值大于0
+            List<YaopinxinxiEntity> yaopinList = yaopinxinxiService.selectList(ew);
+            
+            // 当前时间
+            Date now = new Date();
+            
+            // 清单编号（使用时间戳）
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+            String qingdanBianhao = "CG" + sdf.format(now);
+            
+            // 创建采购建议清单
+            for (YaopinxinxiEntity yaopin : yaopinList) {
+                if (yaopin.getKucun() < yaopin.getZuidiKucunYuzhi()) {
+                    CaigouJianyiQingdanEntity caigou = new CaigouJianyiQingdanEntity();
+                    caigou.setQingdanBianhao(qingdanBianhao);
+                    caigou.setYaopinId(yaopin.getId());
+                    caigou.setYaopinmingcheng(yaopin.getYaopinmingcheng());
+                    caigou.setGuige(yaopin.getGuige());
+                    caigou.setDanjia(yaopin.getDanjia());
+                    caigou.setDangqianKucun(yaopin.getKucun());
+                    caigou.setZuidiKucun(yaopin.getZuidiKucunYuzhi());
+                    
+                    // 建议采购数量 = 最低库存阈值 - 当前库存 + 额外缓冲量(假设为最低库存阈值的50%)
+                    int jianyiShuliang = yaopin.getZuidiKucunYuzhi() - yaopin.getKucun() + (yaopin.getZuidiKucunYuzhi() / 2);
+                    caigou.setJianyiCaigouShuliang(jianyiShuliang);
+                    
+                    // 预计金额 = 建议采购数量 * 单价
+                    double yujisuJine = jianyiShuliang * yaopin.getDanjia();
+                    caigou.setYujisuJine(yujisuJine);
+                    
+                    caigou.setQingdanZhuangtai("待处理");
+                    
+                    caigouJianyiQingdanService.insert(caigou);
+                }
+            }
+            
+            return R.ok("采购建议清单生成成功，清单编号：" + qingdanBianhao);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return R.error("采购建议清单生成失败：" + e.getMessage());
+        }
+    }
+    
+    /**
+     * 获取库存预警统计
+     */
+    @RequestMapping("/getAlertStatistics")
+    public R getAlertStatistics(HttpServletRequest request){
+        try {
+            // 统计各类预警数量
+            EntityWrapper<KucunYujingJiluEntity> ew = new EntityWrapper<>();
+            ew.eq("yujing_zhuangtai", "未处理");
+            List<KucunYujingJiluEntity> unprocessedAlerts = kucunYujingJiluService.selectList(ew);
+            
+            int lowStockCount = 0;
+            int expiringCount = 0;
+            
+            for (KucunYujingJiluEntity alert : unprocessedAlerts) {
+                if ("低库存".equals(alert.getYujingLeixing())) {
+                    lowStockCount++;
+                } else if ("即将过期".equals(alert.getYujingLeixing())) {
+                    expiringCount++;
+                }
+            }
+            
+            Map<String, Object> statistics = new HashMap<>();
+            statistics.put("lowStockCount", lowStockCount);
+            statistics.put("expiringCount", expiringCount);
+            statistics.put("totalCount", lowStockCount + expiringCount);
+            
+            // 统计待处理采购建议数量
+            EntityWrapper<CaigouJianyiQingdanEntity> ew2 = new EntityWrapper<>();
+            ew2.eq("qingdan_zhuangtai", "待处理");
+            int pendingPurchaseCount = caigouJianyiQingdanService.selectCount(ew2);
+            statistics.put("pendingPurchaseCount", pendingPurchaseCount);
+            
+            return R.ok().put("data", statistics);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return R.error("获取预警统计失败：" + e.getMessage());
+        }
+    }
+    
+    /**
+     * 历史数据同步
+     */
+    @RequestMapping("/syncHistoricalData")
+    @SysLog("历史数据同步")
+    public R syncHistoricalData(HttpServletRequest request){
+        try {
+            // 获取所有药品信息
+            List<YaopinxinxiEntity> yaopinList = yaopinxinxiService.selectList(new EntityWrapper<YaopinxinxiEntity>());
+            
+            // 遍历所有药品，计算实际库存
+            for (YaopinxinxiEntity yaopin : yaopinList) {
+                // 获取该药品的入库记录
+                EntityWrapper<RukujiluEntity> rukuew = new EntityWrapper<>();
+                rukuew.eq("yaopinmingcheng", yaopin.getYaopinmingcheng());
+                List<RukujiluEntity> rukujiluList = rukujiluService.selectList(rukuew);
+                
+                // 计算总入库数量
+                int totalRuku = 0;
+                for (RukujiluEntity rukujilu : rukujiluList) {
+                    totalRuku += rukujilu.getKucun();
+                }
+                
+                // 获取该药品的出库记录
+                EntityWrapper<ChukujiluEntity> chukuew = new EntityWrapper<>();
+                chukuew.eq("yaopinmingcheng", yaopin.getYaopinmingcheng());
+                List<ChukujiluEntity> chukujiluList = chukujiluService.selectList(chukuew);
+                
+                // 计算总出库数量
+                int totalChuku = 0;
+                for (ChukujiluEntity chukujilu : chukujiluList) {
+                    totalChuku += chukujilu.getKucun();
+                }
+                
+                // 计算实际库存 = 总入库 - 总出库
+                int actualKucun = totalRuku - totalChuku;
+                
+                // 更新药品库存
+                yaopin.setKucun(actualKucun);
+                yaopinxinxiService.updateById(yaopin);
+                
+                // 检查库存预警
+                if (yaopin.getZuidiKucunYuzhi() != null && yaopin.getZuidiKucunYuzhi() > 0) {
+                    if (actualKucun < yaopin.getZuidiKucunYuzhi()) {
+                        // 库存低于阈值，更新预警状态
+                        yaopin.setYujingZhuangtai("低库存");
+                        yaopin.setYujingShijian(new Date());
+                    } else {
+                        // 库存正常，更新预警状态
+                        yaopin.setYujingZhuangtai("正常");
+                    }
+                    yaopinxinxiService.updateById(yaopin);
+                }
+            }
+            
+            // 同步完成后，刷新预警
+            refreshAlert(request);
+            
+            return R.ok("历史数据同步成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return R.error("历史数据同步失败：" + e.getMessage());
+        }
+    }
 
 }

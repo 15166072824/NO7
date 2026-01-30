@@ -30,6 +30,22 @@
                         <i class="iconfont icon-bar-chart--line"></i>
                         药品库存统计
                     </el-button>
+                    <el-button class="alert_btn" type="info" @click="refreshAlert" v-if="btnAuth('yaopinxinxi','刷新预警')">
+                        <i class="iconfont icon-shuaxin"></i>
+                        刷新预警
+                    </el-button>
+                    <el-button class="sync_btn" type="primary" @click="syncHistoricalData" v-if="btnAuth('yaopinxinxi','数据同步')">
+                        <i class="iconfont icon-tongbu"></i>
+                        数据同步
+                    </el-button>
+                    <el-button class="alert_list_btn" type="warning" @click="alertListClick" v-if="btnAuth('yaopinxinxi','预警记录')">
+                        <i class="iconfont icon-jilu"></i>
+                        预警记录
+                    </el-button>
+                    <el-button class="suggest_btn" type="success" @click="suggestListClick" v-if="btnAuth('yaopinxinxi','采购建议')">
+                        <i class="iconfont icon-jianyi"></i>
+                        采购建议
+                    </el-button>
 				</div>
 			</div>
 			<el-table
@@ -108,7 +124,32 @@
 					prop="kucun"
 					label="库存">
 					<template #default="scope">
-						{{scope.row.kucun}}
+						<span :class="{'low-stock': scope.row.zuidi_kucun_yuzhi > 0 && scope.row.kucun <= scope.row.zuidi_kucun_yuzhi}">{{scope.row.kucun}}</span>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="zuidi_kucun_yuzhi"
+					label="最低库存阈值">
+					<template #default="scope">
+						{{scope.row.zuidi_kucun_yuzhi || '未设置'}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="yujing_zhuangtai"
+					label="预警状态">
+					<template #default="scope">
+						<el-tag v-if="scope.row.yujing_zhuangtai === '正常'" type="success">{{scope.row.yujing_zhuangtai}}</el-tag>
+						<el-tag v-else-if="scope.row.yujing_zhuangtai === '低库存'" type="warning">{{scope.row.yujing_zhuangtai}}</el-tag>
+						<el-tag v-else-if="scope.row.yujing_zhuangtai === '即将过期'" type="danger">{{scope.row.yujing_zhuangtai}}</el-tag>
+						<span v-else>{{scope.row.yujing_zhuangtai || '正常'}}</span>
 					</template>
 				</el-table-column>
 				<el-table-column min-width="140"
@@ -471,6 +512,39 @@
 			chukujiluFormModelRef.value.init(row.id,'cross','出库',row,'yaopinxinxi',statusColumnName,tips,statusColumnValue)
 		})
     }
+    
+    // 跳转到预警记录页面
+    const alertListClick = () => {
+        context.$router.push('/kucunYujingList')
+    }
+    
+    // 跳转到采购建议页面
+    const suggestListClick = () => {
+        context.$router.push('/caigouJianyiList')
+    }
+    
+    // 刷新预警
+    const refreshAlert = () => {
+        context.$http({
+            url: 'yaopinxinxi/refreshAlert',
+            method: 'post'
+        }).then(res => {
+            context?.$toolUtil.message('预警刷新成功', 'success')
+            getList()
+        })
+    }
+    
+    // 历史数据同步
+    const syncHistoricalData = () => {
+        context.$http({
+            url: 'yaopinxinxi/syncHistoricalData',
+            method: 'post'
+        }).then(res => {
+            context?.$toolUtil.message('历史数据同步成功', 'success')
+            getList()
+        })
+    }
+    
 	//初始化
 	const init = () => {
 		let urlkucun = 'yaopinxinxi/remind/kucun/1'
@@ -546,6 +620,11 @@
 	}
 	// 表格样式
 	.el-table {
+		// 低库存样式
+		.low-stock {
+			color: #E6A23C;
+			font-weight: bold;
+		}
 		:deep(.el-table__header-wrapper) {
 			thead {
 				tr {

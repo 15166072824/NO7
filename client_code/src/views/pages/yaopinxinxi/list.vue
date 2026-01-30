@@ -22,9 +22,24 @@
 					</el-input>
 				</div>
 			</div>
+			<div class="search_view">
+				<div class="search_label">
+					预警状态：
+				</div>
+				<div class="search_box">
+					<el-select class="search_sel" v-model="searchQuery.yujing_zhuangtai" placeholder="预警状态" clearable>
+						<el-option label="全部" value=""></el-option>
+						<el-option label="正常" value="正常"></el-option>
+						<el-option label="低库存" value="低库存"></el-option>
+						<el-option label="即将过期" value="即将过期"></el-option>
+					</el-select>
+				</div>
+			</div>
 			<div class="search_btn_view">
 				<el-button class="search_btn" type="primary" @click="searchClick">搜索</el-button>
 				<el-button class="add_btn" type="success" v-if="btnAuth('yaopinxinxi','新增')" @click="addClick">新增</el-button>
+				<el-button class="alert_btn" type="warning" @click="alertListClick">预警记录</el-button>
+				<el-button class="suggest_btn" type="info" @click="suggestListClick">采购建议</el-button>
 			</div>
 		</el-form>
 		<div class="page_list">
@@ -63,7 +78,20 @@
 						</el-table-column>
 						<el-table-column label="库存" :resizable='true' align="left" header-align="left">
 							<template #default="scope">
-								{{scope.row.kucun}}
+								<span :class="{'low-stock': scope.row.zuidi_kucun_yuzhi > 0 && scope.row.kucun <= scope.row.zuidi_kucun_yuzhi}">{{scope.row.kucun}}</span>
+							</template>
+						</el-table-column>
+						<el-table-column label="最低库存阈值" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								{{scope.row.zuidi_kucun_yuzhi || '未设置'}}
+							</template>
+						</el-table-column>
+						<el-table-column label="预警状态" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								<el-tag v-if="scope.row.yujing_zhuangtai === '正常'" type="success">{{scope.row.yujing_zhuangtai}}</el-tag>
+								<el-tag v-else-if="scope.row.yujing_zhuangtai === '低库存'" type="warning">{{scope.row.yujing_zhuangtai}}</el-tag>
+								<el-tag v-else-if="scope.row.yujing_zhuangtai === '即将过期'" type="danger">{{scope.row.yujing_zhuangtai}}</el-tag>
+								<span v-else>{{scope.row.yujing_zhuangtai || '正常'}}</span>
 							</template>
 						</el-table-column>
 						<el-table-column label="新增时间" :resizable='true' align="left" header-align="left">
@@ -151,7 +179,10 @@
 		router.push(`/index/${context?.$toolUtil.storageGet('frontSessionTable')}Center`)
 	}
 	//搜索
-	const searchQuery = ref({})
+	const searchQuery = ref({
+		yaopinmingcheng: '',
+		yujing_zhuangtai: ''
+	})
 	//下拉列表
 	const searchClick = () => {
 		listQuery.value.page = 1
@@ -174,6 +205,9 @@
 		let params = JSON.parse(JSON.stringify(listQuery.value))
 		if(searchQuery.value.yaopinmingcheng&&searchQuery.value.yaopinmingcheng!=''){
 			params.yaopinmingcheng = '%' + searchQuery.value.yaopinmingcheng + '%'
+		}
+		if(searchQuery.value.yujing_zhuangtai&&searchQuery.value.yujing_zhuangtai!=''){
+			params.yujing_zhuangtai = searchQuery.value.yujing_zhuangtai
 		}
 		context?.$http({
 			url: `${tableName}/${centerType.value?'page':'list'}`,
@@ -209,6 +243,50 @@
 		preViewUrl.value = url
 		preViewVisible.value = true
 	}
+	
+	// 跳转到预警记录页面
+	const alertListClick = () => {
+		router.push('/index/kucunYujingList')
+	}
+	
+	// 跳转到采购建议页面
+	const suggestListClick = () => {
+		router.push('/index/caigouJianyiList')
+	}
+	
+	// 刷新预警
+	const refreshAlert = () => {
+		context?.$http({
+			url: 'yaopinxinxi/refreshAlert',
+			method: 'post'
+		}).then(res => {
+			context?.$toolUtil.message('预警刷新成功', 'success')
+			getList()
+		})
+	}
+	
+	// 历史数据同步
+	const syncHistoricalData = () => {
+		context?.$http({
+			url: 'yaopinxinxi/syncHistoricalData',
+			method: 'post'
+		}).then(res => {
+			context?.$toolUtil.message('历史数据同步成功', 'success')
+			getList()
+		})
+	}
+	
+</script>
+	// 预警记录按钮点击事件
+	const alertListClick = () => {
+		router.push('/index/kucunYujingList')
+	}
+	
+	// 采购建议按钮点击事件
+	const suggestListClick = () => {
+		router.push('/index/caigouJianyiList')
+	}
+	
 	const init = async() => {
 		if(route.query.centerType){
 			centerType.value = true
@@ -301,7 +379,13 @@
 			}
 		}
 	}
-
+	
+	// 低库存样式
+	.low-stock {
+		color: #E6A23C;
+		font-weight: bold;
+	}
+	
 	// 数据盒子
 	.page_list {
 		//列表
