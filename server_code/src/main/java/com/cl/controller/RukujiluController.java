@@ -27,7 +27,11 @@ import com.cl.annotation.SysLog;
 import com.cl.entity.RukujiluEntity;
 import com.cl.entity.view.RukujiluView;
 
+import com.cl.entity.YaopinxinxiEntity;
+
 import com.cl.service.RukujiluService;
+import com.cl.service.YaopinxinxiService;
+import com.cl.service.KucunyujingService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +51,12 @@ import com.cl.utils.CommonUtil;
 public class RukujiluController {
     @Autowired
     private RukujiluService rukujiluService;
+
+    @Autowired
+    private YaopinxinxiService yaopinxinxiService;
+
+    @Autowired
+    private KucunyujingService kucunyujingService;
 
 
 
@@ -142,6 +152,26 @@ public class RukujiluController {
     public R save(@RequestBody RukujiluEntity rukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(rukujilu);
         rukujiluService.insert(rukujilu);
+
+        if(rukujilu.getYaopinmingcheng() != null && rukujilu.getKucun() != null) {
+            EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
+            ew.eq("yaopinmingcheng", rukujilu.getYaopinmingcheng());
+            YaopinxinxiEntity yaopin = yaopinxinxiService.selectOne(ew);
+            if(yaopin != null) {
+                int newKucun = (yaopin.getKucun() != null ? yaopin.getKucun() : 0) + rukujilu.getKucun();
+                yaopin.setKucun(newKucun);
+
+                if(yaopin.getZuidikucun() != null && yaopin.getZuidikucun() > 0) {
+                    if(newKucun <= yaopin.getZuidikucun()) {
+                        yaopin.setYujingzhuangtai(1);
+                    } else {
+                        yaopin.setYujingzhuangtai(0);
+                    }
+                }
+                yaopinxinxiService.updateById(yaopin);
+            }
+        }
+
         return R.ok();
     }
     

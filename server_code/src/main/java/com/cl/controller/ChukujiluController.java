@@ -25,9 +25,12 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.ChukujiluEntity;
+import com.cl.entity.YaopinxinxiEntity;
 import com.cl.entity.view.ChukujiluView;
 
 import com.cl.service.ChukujiluService;
+import com.cl.service.YaopinxinxiService;
+import com.cl.service.KucunyujingService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +50,12 @@ import com.cl.utils.CommonUtil;
 public class ChukujiluController {
     @Autowired
     private ChukujiluService chukujiluService;
+
+    @Autowired
+    private YaopinxinxiService yaopinxinxiService;
+
+    @Autowired
+    private KucunyujingService kucunyujingService;
 
 
 
@@ -141,6 +150,32 @@ public class ChukujiluController {
     @SysLog("新增出库记录")
     public R save(@RequestBody ChukujiluEntity chukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(chukujilu);
+
+        if(chukujilu.getYaopinmingcheng() != null && chukujilu.getKucun() != null) {
+            EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
+            ew.eq("yaopinmingcheng", chukujilu.getYaopinmingcheng());
+            YaopinxinxiEntity yaopin = yaopinxinxiService.selectOne(ew);
+            if(yaopin != null) {
+                int currentKucun = yaopin.getKucun() != null ? yaopin.getKucun() : 0;
+                int chukuKucun = chukujilu.getKucun();
+                if(currentKucun < chukuKucun) {
+                    return R.error("库存不足，当前库存：" + currentKucun + "，出库数量：" + chukuKucun);
+                }
+                int newKucun = currentKucun - chukuKucun;
+                yaopin.setKucun(newKucun);
+
+                if(yaopin.getZuidikucun() != null && yaopin.getZuidikucun() > 0) {
+                    if(newKucun <= yaopin.getZuidikucun()) {
+                        yaopin.setYujingzhuangtai(1);
+                        kucunyujingService.checkAndCreateAlerts();
+                    } else {
+                        yaopin.setYujingzhuangtai(0);
+                    }
+                }
+                yaopinxinxiService.updateById(yaopin);
+            }
+        }
+
         chukujiluService.insert(chukujilu);
         return R.ok();
     }

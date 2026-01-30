@@ -54,6 +54,13 @@
 								:readonly="!isAdd||disabledForm.kucun?true:false" />
 						</el-form-item>
 					</el-col>
+					<el-col :span="24">
+						<el-form-item label="最低库存阈值" prop="zuidikucun">
+							<el-input class="list_inp" v-model.number="form.zuidikucun" placeholder="最低库存阈值"
+                                type="number"
+								:readonly="!isAdd||disabledForm.zuidikucun?true:false" />
+						</el-form-item>
+					</el-col>
 
 					<el-col :span="24">
 						<el-form-item label="新增时间" prop="xinzengshijian">
@@ -118,6 +125,7 @@
         youxiaoqi : false,
         danjia : false,
         kucun : false,
+        zuidikucun : false,
         xinzengshijian : false,
         beizhu : false,
 	})
@@ -141,6 +149,9 @@
 		],
 		kucun: [
 			{required: true,message: '请输入',trigger: 'blur'}, 
+			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
+		],
+		zuidikucun: [
 			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
 		],
 		xinzengshijian: [
@@ -167,6 +178,7 @@
 			youxiaoqi: '',
 			danjia: '',
 			kucun: '',
+			zuidikucun: '',
 			xinzengshijian: '',
 			beizhu: '',
 		}
