@@ -30,6 +30,18 @@
                         <i class="iconfont icon-bar-chart--line"></i>
                         药品库存统计
                     </el-button>
+                    <el-button class="warning_btn" type="danger" @click="checkStockWarning" v-if="btnAuth('yaopinxinxi','检查库存预警')">
+                        <i class="iconfont icon-warning"></i>
+                        检查库存预警
+                    </el-button>
+                    <el-button class="suggestion_btn" type="info" @click="showPurchaseSuggestion" v-if="btnAuth('yaopinxinxi','采购建议')">
+                        <i class="iconfont icon-list"></i>
+                        采购建议清单
+                    </el-button>
+                    <el-button class="sync_btn" type="success" @click="syncStock" v-if="btnAuth('yaopinxinxi','同步库存')">
+                        <i class="iconfont icon-refresh"></i>
+                        同步库存数据
+                    </el-button>
 				</div>
 			</div>
 			<el-table
@@ -108,7 +120,19 @@
 					prop="kucun"
 					label="库存">
 					<template #default="scope">
-						{{scope.row.kucun}}
+						<el-tag v-if="scope.row.shifouyujing === 1" type="danger">{{scope.row.kucun}} (预警)</el-tag>
+						<span v-else>{{scope.row.kucun}}</span>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="zuikucunshuliang"
+					label="最低库存阈值">
+					<template #default="scope">
+						{{scope.row.zuikucunshuliang || '-'}}
 					</template>
 				</el-table-column>
 				<el-table-column min-width="140"
@@ -181,7 +205,43 @@
 			</template>
 		</el-dialog>
 		<rukujiluFormModel ref="rukujiluFormModelRef" @formModelChange="formModelChange"></rukujiluFormModel>
-		<chukujiluFormModel ref="chukujiluFormModelRef" @formModelChange="formModelChange"></chukujiluFormModel>
+		<chukujiluFormModel ref="chukujiluFormModelRef" @formModelChange="formModelChange"></rukujiluFormModel>
+		<!-- 采购建议清单弹窗 -->
+		<el-dialog v-model="suggestionVisible" title="采购建议清单" width="80%">
+			<el-table :data="suggestionList" border v-if="suggestionList.length > 0">
+				<el-table-column type="index" label="序号" width="60" align="center"></el-table-column>
+				<el-table-column prop="yaopinmingcheng" label="药品名称" min-width="150"></el-table-column>
+				<el-table-column prop="guige" label="规格" min-width="120"></el-table-column>
+				<el-table-column prop="dangqiankucun" label="当前库存" width="100" align="center">
+					<template #default="scope">
+						<el-tag type="danger">{{scope.row.dangqiankucun}}</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column prop="zuikucunshuliang" label="最低阈值" width="100" align="center"></el-table-column>
+				<el-table-column prop="jianyicaigoushuliang" label="建议采购量" width="100" align="center">
+					<template #default="scope">
+						<el-tag type="warning">{{scope.row.jianyicaigoushuliang}}</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column prop="danjia" label="单价" width="100" align="center">
+					<template #default="scope">
+						{{scope.row.danjia}}元
+					</template>
+				</el-table-column>
+				<el-table-column prop="yujiZongjia" label="预计总价" width="120" align="center">
+					<template #default="scope">
+						<el-tag type="success">{{scope.row.yujiZongjia}}元</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column prop="jin30tianchuku" label="近30天出库量" width="120" align="center"></el-table-column>
+			</el-table>
+			<el-empty v-else description="暂无需要采购的药品"></el-empty>
+			<template #footer>
+				<span class="dialog-footer">
+					<el-button @click="suggestionVisible = false">关闭</el-button>
+				</span>
+			</template>
+		</el-dialog>
 	</div>
 </template>
 <script setup>
@@ -471,6 +531,54 @@
 			chukujiluFormModelRef.value.init(row.id,'cross','出库',row,'yaopinxinxi',statusColumnName,tips,statusColumnValue)
 		})
     }
+
+	// 检查库存预警
+	const checkStockWarning = () => {
+		context.$http({
+			url: `${tableName}/checkStockWarning`,
+			method: 'get'
+		}).then(res => {
+			const count = res.data.data
+			if(count > 0){
+				context?.$toolUtil.message(`检测到${count}条库存预警记录`, 'warning')
+			} else {
+				context?.$toolUtil.message('暂无库存预警', 'success')
+			}
+			getList()
+		})
+	}
+
+	// 采购建议清单
+	const suggestionVisible = ref(false)
+	const suggestionList = ref([])
+	const showPurchaseSuggestion = () => {
+		context.$http({
+			url: `${tableName}/purchaseSuggestion`,
+			method: 'get'
+		}).then(res => {
+			suggestionList.value = res.data.data
+			suggestionVisible.value = true
+		})
+	}
+
+	// 同步库存数据
+	const syncStock = () => {
+		ElMessageBox.confirm('是否同步库存数据？这将根据出入库记录重新计算库存', '提示', {
+			confirmButtonText: '是',
+			cancelButtonText: '否',
+			type: 'warning',
+		}).then(() => {
+			context.$http({
+				url: `${tableName}/syncStock`,
+				method: 'get'
+			}).then(res => {
+				const count = res.data.data
+				context?.$toolUtil.message(`同步完成，更新了${count}条记录`, 'success')
+				getList()
+			})
+		}).catch(_ => {})
+	}
+
 	//初始化
 	const init = () => {
 		let urlkucun = 'yaopinxinxi/remind/kucun/1'

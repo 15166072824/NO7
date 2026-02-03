@@ -74,6 +74,14 @@
 								:readonly="!isAdd||disabledForm.beizhu?true:false" />
 						</el-form-item>
 					</el-col>
+					<el-col :span="24">
+						<el-form-item label="最低库存阈值" prop="zuikucunshuliang">
+							<el-input class="list_inp" v-model.number="form.zuikucunshuliang" placeholder="最低库存阈值"
+                                type="number"
+								:readonly="!isAdd||disabledForm.zuikucunshuliang?true:false" />
+							<div class="el-form-item__tip" style="color: #909399; font-size: 12px;">设置库存预警阈值，低于此值将自动预警</div>
+						</el-form-item>
+					</el-col>
 
 				</el-row>
 			</el-form>
@@ -120,6 +128,7 @@
         kucun : false,
         xinzengshijian : false,
         beizhu : false,
+        zuikucunshuliang : false,
 	})
 	const formVisible = ref(false)
 	const isAdd = ref(false)
@@ -131,21 +140,24 @@
 		guige: [
 		],
 		shengchanriqi: [
-			{required: true,message: '请输入',trigger: 'blur'}, 
+			{required: true,message: '请输入',trigger: 'blur'},
 		],
 		youxiaoqi: [
-			{required: true,message: '请输入',trigger: 'blur'}, 
+			{required: true,message: '请输入',trigger: 'blur'},
 		],
 		danjia: [
 			{ validator: context.$toolUtil.validator.number, trigger: 'blur' },
 		],
 		kucun: [
-			{required: true,message: '请输入',trigger: 'blur'}, 
+			{required: true,message: '请输入',trigger: 'blur'},
 			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
 		],
 		xinzengshijian: [
 		],
 		beizhu: [
+		],
+		zuikucunshuliang: [
+			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
 		],
 	})
 	//表单验证
@@ -169,6 +181,7 @@
 			kucun: '',
 			xinzengshijian: '',
 			beizhu: '',
+			zuikucunshuliang: '',
 		}
 	}
 	//获取info

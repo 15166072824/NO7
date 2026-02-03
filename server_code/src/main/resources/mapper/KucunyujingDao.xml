@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.KucunyujingDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.KucunyujingEntity" id="kucunyujingMap">
+        <result property="id" column="id"/>
+        <result property="addtime" column="addtime"/>
+        <result property="yaopinid" column="yaopinid"/>
+        <result property="yaopinmingcheng" column="yaopinmingcheng"/>
+        <result property="dangqiankucun" column="dangqiankucun"/>
+        <result property="zuikucunshuliang" column="zuikucunshuliang"/>
+        <result property="yujingleixing" column="yujingleixing"/>
+        <result property="yujingzhuangtai" column="yujingzhuangtai"/>
+        <result property="yujingshijian" column="yujingshijian"/>
+        <result property="chulishijian" column="chulishijian"/>
+        <result property="chulibeizhu" column="chulibeizhu"/>
+    </resultMap>
+
+    <select id="selectListView"
+        resultType="com.cl.entity.view.KucunyujingView" >
+        SELECT * FROM kucunyujing kucunyujing
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectView"
+        resultType="com.cl.entity.view.KucunyujingView" >
+        SELECT * FROM kucunyujing kucunyujing
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+</mapper>

@@ -523,6 +523,25 @@ CREATE TABLE `users`  (
 INSERT INTO `users` VALUES (1, '2025-03-27 15:44:25', 'admin', 'admin', '管理员');
 
 -- ----------------------------
+-- Table structure for kucunyujing
+-- ----------------------------
+DROP TABLE IF EXISTS `kucunyujing`;
+CREATE TABLE `kucunyujing`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `addtime` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `yaopinid` bigint(20) NULL DEFAULT NULL COMMENT '药品id',
+  `yaopinmingcheng` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '药品名称',
+  `dangqiankucun` int(11) NULL DEFAULT NULL COMMENT '当前库存',
+  `zuikucunshuliang` int(11) NULL DEFAULT NULL COMMENT '最低库存阈值',
+  `yujingleixing` int(11) NULL DEFAULT NULL COMMENT '预警类型（1：库存不足，2：库存积压）',
+  `yujingzhuangtai` int(11) NULL DEFAULT 0 COMMENT '预警状态（0：未处理，1：已处理）',
+  `yujingshijian` datetime(0) NULL DEFAULT NULL COMMENT '预警时间',
+  `chulishijian` datetime(0) NULL DEFAULT NULL COMMENT '处理时间',
+  `chulibeizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '处理备注',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '库存预警记录' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
 -- Table structure for yaopinxinxi
 -- ----------------------------
 DROP TABLE IF EXISTS `yaopinxinxi`;
@@ -537,6 +556,8 @@ CREATE TABLE `yaopinxinxi`  (
   `kucun` int(11) NOT NULL COMMENT '库存',
   `xinzengshijian` datetime(0) NULL DEFAULT NULL COMMENT '新增时间',
   `beizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
+  `zuikucunshuliang` int(11) NULL DEFAULT NULL COMMENT '最低库存阈值',
+  `shifouyujing` int(11) NULL DEFAULT 0 COMMENT '是否预警（0：正常，1：预警中）',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '药品信息' ROW_FORMAT = Dynamic;
 

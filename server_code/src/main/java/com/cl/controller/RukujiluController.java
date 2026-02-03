@@ -26,9 +26,11 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.RukujiluEntity;
 import com.cl.entity.view.RukujiluView;
+import com.cl.entity.YaopinxinxiEntity;
 
 import com.cl.service.RukujiluService;
 import com.cl.service.TokenService;
+import com.cl.service.YaopinxinxiService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +49,9 @@ import com.cl.utils.CommonUtil;
 public class RukujiluController {
     @Autowired
     private RukujiluService rukujiluService;
+
+    @Autowired
+    private YaopinxinxiService yaopinxinxiService;
 
 
 
@@ -142,6 +147,8 @@ public class RukujiluController {
     public R save(@RequestBody RukujiluEntity rukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(rukujilu);
         rukujiluService.insert(rukujilu);
+        // 更新药品库存
+        updateYaopinKucun(rukujilu.getYaopinmingcheng(), rukujilu.getKucun());
         return R.ok();
     }
     
@@ -153,7 +160,30 @@ public class RukujiluController {
     public R add(@RequestBody RukujiluEntity rukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(rukujilu);
         rukujiluService.insert(rukujilu);
+        // 更新药品库存
+        updateYaopinKucun(rukujilu.getYaopinmingcheng(), rukujilu.getKucun());
         return R.ok();
+    }
+
+    /**
+     * 更新药品库存
+     */
+    private void updateYaopinKucun(String yaopinmingcheng, Integer addKucun){
+        if(yaopinmingcheng != null && addKucun != null){
+            EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
+            ew.eq("yaopinmingcheng", yaopinmingcheng);
+            YaopinxinxiEntity yaopin = yaopinxinxiService.selectOne(ew);
+            if(yaopin != null){
+                Integer currentKucun = yaopin.getKucun() != null ? yaopin.getKucun() : 0;
+                yaopin.setKucun(currentKucun + addKucun);
+                // 检查是否解除预警状态
+                Integer minStock = yaopin.getZuikucunshuliang();
+                if(minStock != null && yaopin.getKucun() >= minStock){
+                    yaopin.setShifouyujing(0);
+                }
+                yaopinxinxiService.updateById(yaopin);
+            }
+        }
     }
 
 

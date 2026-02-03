@@ -18,8 +18,9 @@
 	import friendshipLink from '@/views/friendshipLink/list'
 	import messages from '@/views/messages/list'
 	import yisheng from '@/views/yisheng/list'
-	import config from '@/views/config/list'
-	import usersCenter from '@/views/users/center'
+import config from '@/views/config/list'
+import kucunyujing from '@/views/kucunyujing/list'
+import usersCenter from '@/views/users/center'
 	import yishengRegister from '@/views/yisheng/register'
 	import yishengCenter from '@/views/yisheng/center'
 
@@ -138,6 +139,11 @@ export const routes = [{
 			path: '/config',
 			name: '轮播图',
 			component: config
+		}
+		,{
+			path: '/kucunyujing',
+			name: '库存预警',
+			component: kucunyujing
 		}
 		]
 	},
