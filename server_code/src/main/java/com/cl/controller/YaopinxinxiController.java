@@ -26,9 +26,15 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YaopinxinxiEntity;
 import com.cl.entity.view.YaopinxinxiView;
+import com.cl.entity.KucunyujingEntity;
+import com.cl.entity.RukujiluEntity;
+import com.cl.entity.ChukujiluEntity;
 
 import com.cl.service.YaopinxinxiService;
 import com.cl.service.TokenService;
+import com.cl.service.KucunyujingService;
+import com.cl.service.RukujiluService;
+import com.cl.service.ChukujiluService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +53,15 @@ import com.cl.utils.CommonUtil;
 public class YaopinxinxiController {
     @Autowired
     private YaopinxinxiService yaopinxinxiService;
+
+    @Autowired
+    private KucunyujingService kucunyujingService;
+
+    @Autowired
+    private RukujiluService rukujiluService;
+
+    @Autowired
+    private ChukujiluService chukujiluService;
 
 
 
@@ -381,6 +396,170 @@ public class YaopinxinxiController {
         return R.ok().put("data", count);
     }
 
+    /**
+     * 检查库存预警
+     * 自动检查所有药品库存，低于阈值时生成预警记录
+     */
+    @RequestMapping("/checkStockWarning")
+    @Transactional
+    @SysLog("检查库存预警")
+    public R checkStockWarning(HttpServletRequest request){
+        // 查询所有药品
+        List<YaopinxinxiEntity> yaopinList = yaopinxinxiService.selectList(null);
+        int warningCount = 0;
+
+        for(YaopinxinxiEntity yaopin : yaopinList){
+            Integer kucun = yaopin.getKucun();
+            Integer minStock = yaopin.getZuikucunshuliang();
+
+            // 如果设置了最低库存阈值且当前库存低于阈值
+            if(minStock != null && kucun != null && kucun < minStock){
+                // 检查是否已存在未处理的预警记录
+                EntityWrapper<KucunyujingEntity> ew = new EntityWrapper<KucunyujingEntity>();
+                ew.eq("yaopinid", yaopin.getId());
+                ew.eq("yujingzhuangtai", 0);
+                int existCount = kucunyujingService.selectCount(ew);
+
+                if(existCount == 0){
+                    // 创建新的预警记录
+                    KucunyujingEntity warning = new KucunyujingEntity();
+                    warning.setYaopinid(yaopin.getId());
+                    warning.setYaopinmingcheng(yaopin.getYaopinmingcheng());
+                    warning.setDangqiankucun(kucun);
+                    warning.setZuikucunshuliang(minStock);
+                    warning.setYujingleixing(1); // 库存不足
+                    warning.setYujingzhuangtai(0); // 未处理
+                    warning.setYujingshijian(new Date());
+                    kucunyujingService.insert(warning);
+
+                    // 更新药品预警状态
+                    yaopin.setShifouyujing(1);
+                    yaopinxinxiService.updateById(yaopin);
+
+                    warningCount++;
+                }
+            }
+        }
+
+        return R.ok().put("data", warningCount);
+    }
+
+    /**
+     * 获取库存预警药品列表
+     */
+    @RequestMapping("/warningList")
+    public R warningList(HttpServletRequest request){
+        EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
+        ew.eq("shifouyujing", 1);
+        List<YaopinxinxiEntity> list = yaopinxinxiService.selectList(ew);
+        return R.ok().put("data", list);
+    }
+
+    /**
+     * 生成采购建议清单
+     */
+    @RequestMapping("/purchaseSuggestion")
+    public R purchaseSuggestion(HttpServletRequest request){
+        // 查询所有库存低于阈值的药品
+        List<YaopinxinxiEntity> yaopinList = yaopinxinxiService.selectList(null);
+        List<Map<String, Object>> suggestionList = new ArrayList<>();
+
+        for(YaopinxinxiEntity yaopin : yaopinList){
+            Integer kucun = yaopin.getKucun();
+            Integer minStock = yaopin.getZuikucunshuliang();
+
+            if(minStock != null && kucun != null && kucun < minStock){
+                Map<String, Object> suggestion = new HashMap<>();
+                suggestion.put("yaopinid", yaopin.getId());
+                suggestion.put("yaopinmingcheng", yaopin.getYaopinxinxi());
+                suggestion.put("guige", yaopin.getGuige());
+                suggestion.put("dangqiankucun", kucun);
+                suggestion.put("zuikucunshuliang", minStock);
+                suggestion.put("jianyicaigoushuliang", minStock * 2 - kucun); // 建议采购量 = 最低阈值*2 - 当前库存
+                suggestion.put("danjia", yaopin.getDanjia());
+                suggestion.put("yujiZongjia", yaopin.getDanjia() * (minStock * 2 - kucun));
+
+                // 获取近30天出库量作为参考
+                EntityWrapper<ChukujiluEntity> chukuEw = new EntityWrapper<ChukujiluEntity>();
+                chukuEw.eq("yaopinmingcheng", yaopin.getYaopinmingcheng());
+                Calendar cal = Calendar.getInstance();
+                cal.add(Calendar.DAY_OF_MONTH, -30);
+                chukuEw.ge("chukushijian", cal.getTime());
+                List<ChukujiluEntity> chukuList = chukujiluService.selectList(chukuEw);
+
+                int totalChuku = 0;
+                for(ChukujiluEntity chuku : chukuList){
+                    totalChuku += chuku.getKucun() != null ? chuku.getKucun() : 0;
+                }
+                suggestion.put("jin30tianchuku", totalChuku);
+
+                suggestionList.add(suggestion);
+            }
+        }
+
+        return R.ok().put("data", suggestionList);
+    }
+
+    /**
+     * 同步库存数据
+     * 根据入库和出库记录重新计算库存
+     */
+    @RequestMapping("/syncStock")
+    @Transactional
+    @SysLog("同步库存数据")
+    public R syncStock(HttpServletRequest request){
+        List<YaopinxinxiEntity> yaopinList = yaopinxinxiService.selectList(null);
+        int updatedCount = 0;
+
+        for(YaopinxinxiEntity yaopin : yaopinList){
+            String yaopinmingcheng = yaopin.getYaopinmingcheng();
+
+            // 计算总入库量
+            EntityWrapper<RukujiluEntity> rukuEw = new EntityWrapper<RukujiluEntity>();
+            rukuEw.eq("yaopinmingcheng", yaopinmingcheng);
+            List<RukujiluEntity> rukuList = rukujiluService.selectList(rukuEw);
+            int totalRuku = 0;
+            for(RukujiluEntity ruku : rukuList){
+                totalRuku += ruku.getKucun() != null ? ruku.getKucun() : 0;
+            }
+
+            // 计算总出库量
+            EntityWrapper<ChukujiluEntity> chukuEw = new EntityWrapper<ChukujiluEntity>();
+            chukuEw.eq("yaopinmingcheng", yaopinmingcheng);
+            List<ChukujiluEntity> chukuList = chukujiluService.selectList(chukuEw);
+            int totalChuku = 0;
+            for(ChukujiluEntity chuku : chukuList){
+                totalChuku += chuku.getKucun() != null ? chuku.getKucun() : 0;
+            }
+
+            // 更新库存
+            int newKucun = totalRuku - totalChuku;
+            if(newKucun < 0) newKucun = 0;
+
+            if(newKucun != yaopin.getKucun()){
+                yaopin.setKucun(newKucun);
+                yaopinxinxiService.updateById(yaopin);
+                updatedCount++;
+            }
+        }
+
+        return R.ok().put("data", updatedCount);
+    }
+
+    /**
+     * 清除预警状态
+     */
+    @RequestMapping("/clearWarning/{id}")
+    @Transactional
+    @SysLog("清除药品预警状态")
+    public R clearWarning(@PathVariable("id") Long id, HttpServletRequest request){
+        YaopinxinxiEntity yaopin = yaopinxinxiService.selectById(id);
+        if(yaopin != null){
+            yaopin.setShifouyujing(0);
+            yaopinxinxiService.updateById(yaopin);
+        }
+        return R.ok();
+    }
 
 
 }

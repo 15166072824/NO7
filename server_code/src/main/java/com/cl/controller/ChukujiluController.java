@@ -26,9 +26,13 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.ChukujiluEntity;
 import com.cl.entity.view.ChukujiluView;
+import com.cl.entity.YaopinxinxiEntity;
+import com.cl.entity.KucunyujingEntity;
 
 import com.cl.service.ChukujiluService;
 import com.cl.service.TokenService;
+import com.cl.service.YaopinxinxiService;
+import com.cl.service.KucunyujingService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +51,12 @@ import com.cl.utils.CommonUtil;
 public class ChukujiluController {
     @Autowired
     private ChukujiluService chukujiluService;
+
+    @Autowired
+    private YaopinxinxiService yaopinxinxiService;
+
+    @Autowired
+    private KucunyujingService kucunyujingService;
 
 
 
@@ -142,6 +152,8 @@ public class ChukujiluController {
     public R save(@RequestBody ChukujiluEntity chukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(chukujilu);
         chukujiluService.insert(chukujilu);
+        // 更新药品库存并检查预警
+        updateYaopinKucunAndCheckWarning(chukujilu.getYaopinmingcheng(), chukujilu.getKucun());
         return R.ok();
     }
     
@@ -153,7 +165,52 @@ public class ChukujiluController {
     public R add(@RequestBody ChukujiluEntity chukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(chukujilu);
         chukujiluService.insert(chukujilu);
+        // 更新药品库存并检查预警
+        updateYaopinKucunAndCheckWarning(chukujilu.getYaopinmingcheng(), chukujilu.getKucun());
         return R.ok();
+    }
+
+    /**
+     * 更新药品库存并检查预警
+     */
+    private void updateYaopinKucunAndCheckWarning(String yaopinmingcheng, Integer reduceKucun){
+        if(yaopinmingcheng != null && reduceKucun != null){
+            EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
+            ew.eq("yaopinmingcheng", yaopinmingcheng);
+            YaopinxinxiEntity yaopin = yaopinxinxiService.selectOne(ew);
+            if(yaopin != null){
+                Integer currentKucun = yaopin.getKucun() != null ? yaopin.getKucun() : 0;
+                int newKucun = currentKucun - reduceKucun;
+                if(newKucun < 0) newKucun = 0;
+                yaopin.setKucun(newKucun);
+
+                // 检查是否需要预警
+                Integer minStock = yaopin.getZuikucunshuliang();
+                if(minStock != null && newKucun < minStock){
+                    yaopin.setShifouyujing(1);
+
+                    // 检查是否已存在未处理的预警记录
+                    EntityWrapper<KucunyujingEntity> warningEw = new EntityWrapper<KucunyujingEntity>();
+                    warningEw.eq("yaopinid", yaopin.getId());
+                    warningEw.eq("yujingzhuangtai", 0);
+                    int existCount = kucunyujingService.selectCount(warningEw);
+
+                    if(existCount == 0){
+                        // 创建新的预警记录
+                        KucunyujingEntity warning = new KucunyujingEntity();
+                        warning.setYaopinid(yaopin.getId());
+                        warning.setYaopinmingcheng(yaopin.getYaopinmingcheng());
+                        warning.setDangqiankucun(newKucun);
+                        warning.setZuikucunshuliang(minStock);
+                        warning.setYujingleixing(1);
+                        warning.setYujingzhuangtai(0);
+                        warning.setYujingshijian(new Date());
+                        kucunyujingService.insert(warning);
+                    }
+                }
+                yaopinxinxiService.updateById(yaopin);
+            }
+        }
     }
 
 

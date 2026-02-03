@@ -103,6 +103,18 @@ public class YaopinxinxiEntity<T> implements Serializable {
 					
 	private String beizhu;
 	
+	/**
+	 * 最低库存阈值
+	 */
+					
+	private Integer zuikucunshuliang;
+	
+	/**
+	 * 是否预警（0：正常，1：预警中）
+	 */
+					
+	private Integer shifouyujing;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +228,30 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	 */
 	public String getBeizhu() {
 		return beizhu;
+	}
+	/**
+	 * 设置：最低库存阈值
+	 */
+	public void setZuikucunshuliang(Integer zuikucunshuliang) {
+		this.zuikucunshuliang = zuikucunshuliang;
+	}
+	/**
+	 * 获取：最低库存阈值
+	 */
+	public Integer getZuikucunshuliang() {
+		return zuikucunshuliang;
+	}
+	/**
+	 * 设置：是否预警（0：正常，1：预警中）
+	 */
+	public void setShifouyujing(Integer shifouyujing) {
+		this.shifouyujing = shifouyujing;
+	}
+	/**
+	 * 获取：是否预警（0：正常，1：预警中）
+	 */
+	public Integer getShifouyujing() {
+		return shifouyujing;
 	}
 
 }
