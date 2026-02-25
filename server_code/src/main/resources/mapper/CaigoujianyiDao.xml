@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.CaigoujianyiDao">
+
+    <resultMap type="com.cl.entity.CaigoujianyiEntity" id="caigoujianyiMap">
+        <result property="yaopinid" column="yaopinid"/>
+        <result property="yaopinmingcheng" column="yaopinmingcheng"/>
+        <result property="guige" column="guige"/>
+        <result property="dangqiankucun" column="dangqiankucun"/>
+        <result property="zuidikucun" column="zuidikucun"/>
+        <result property="jianyicaigouliang" column="jianyicaigouliang"/>
+        <result property="danjia" column="danjia"/>
+        <result property="yujijine" column="yujijine"/>
+        <result property="jianyitime" column="jianyitime"/>
+        <result property="jianyizhuangtai" column="jianyizhuangtai"/>
+        <result property="caigoutime" column="caigoutime"/>
+        <result property="beizhu" column="beizhu"/>
+    </resultMap>
+
+    <select id="selectListView"
+		resultType="com.cl.entity.view.CaigoujianyiView" >
+
+		SELECT  caigoujianyi.* FROM caigoujianyi  caigoujianyi 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.cl.entity.view.CaigoujianyiView" >
+		SELECT * FROM caigoujianyi  caigoujianyi <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+</mapper>

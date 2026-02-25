@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.YaopinyujingDao">
+
+    <resultMap type="com.cl.entity.YaopinyujingEntity" id="yaopinyujingMap">
+        <result property="yaopinid" column="yaopinid"/>
+        <result property="yaopinmingcheng" column="yaopinmingcheng"/>
+        <result property="dangqiankucun" column="dangqiankucun"/>
+        <result property="zuidikucun" column="zuidikucun"/>
+        <result property="yujingleixing" column="yujingleixing"/>
+        <result property="yujingzhuangtai" column="yujingzhuangtai"/>
+        <result property="yujingtime" column="yujingtime"/>
+        <result property="chulitime" column="chulitime"/>
+        <result property="chulibeizhu" column="chulibeizhu"/>
+    </resultMap>
+
+    <select id="selectListView"
+		resultType="com.cl.entity.view.YaopinyujingView" >
+
+		SELECT  yaopinyujing.* FROM yaopinyujing  yaopinyujing 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.cl.entity.view.YaopinyujingView" >
+		SELECT * FROM yaopinyujing  yaopinyujing <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+</mapper>
