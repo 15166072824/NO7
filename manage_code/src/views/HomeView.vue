@@ -1,6 +1,17 @@
 <template>
 	<div class="home_view">
 		<div class="projectTitle">欢迎使用 {{projectName}}</div>
+		<div class="yujing_alert" v-if="yujingCount > 0">
+			<el-alert
+				:title="`库存预警：有 ${yujingCount} 条未处理的药品库存预警，请及时处理！`"
+				type="warning"
+				:closable="false"
+				show-icon>
+				<template #default>
+					<el-button type="warning" size="small" @click="goYujing">立即查看</el-button>
+				</template>
+			</el-alert>
+		</div>
 		<div class="count_list">
 			<el-collapse-transition v-if="btnAuth('yaopinxinxi','首页总数')">
 				<el-card v-show="countTypeList.closeyaopinxinxiCountType" class="card_view count-item">
@@ -168,8 +179,22 @@
 		ref,
 		getCurrentInstance
 	} from 'vue';
+	import { useRouter } from 'vue-router';
+	const router = useRouter();
 	const context = getCurrentInstance()?.appContext.config.globalProperties;
 	const projectName = context.$project.projectName
+	const yujingCount = ref(0)
+	const getYujingCount = () => {
+		context?.$http({
+			url:'yaopinyujing/weichuliCount',
+			method: 'get'
+		}).then(res=>{
+			yujingCount.value = res.data.data
+		})
+	}
+	const goYujing = () => {
+		router.push('/yaopinyujing')
+	}
 	const countTypeList = ref({
 	})
 	const getCountList=()=>{
@@ -414,6 +439,7 @@
 	}
 
 	const init=()=>{
+		getYujingCount()
 		getCountList()
 		getCardList()
 	}
@@ -425,6 +451,14 @@
         background-image: url("http://clfile.zggen.cn/20240915/2ba09c686491481982bda72452d5ca8f.webp")!important;
 	}
 	.home_view .projectTitle{
+	}
+	.yujing_alert {
+		width: 100%;
+		margin-bottom: 20px;
+		:deep(.el-alert) {
+			padding: 15px 20px;
+			border-radius: 10px;
+		}
 	}
 
 	.showIcons {

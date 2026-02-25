@@ -11,6 +11,7 @@
         <result property="youxiaoqi" column="youxiaoqi"/>
         <result property="danjia" column="danjia"/>
         <result property="kucun" column="kucun"/>
+        <result property="zuidikucun" column="zuidikucun"/>
         <result property="xinzengshijian" column="xinzengshijian"/>
         <result property="beizhu" column="beizhu"/>
     </resultMap>

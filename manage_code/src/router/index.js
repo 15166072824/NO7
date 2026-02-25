@@ -22,6 +22,8 @@
 	import usersCenter from '@/views/users/center'
 	import yishengRegister from '@/views/yisheng/register'
 	import yishengCenter from '@/views/yisheng/center'
+	import yaopinyujing from '@/views/yaopinyujing/list'
+	import caigoujianyi from '@/views/caigoujianyi/list'
 
 export const routes = [{
 		path: '/login',
@@ -138,6 +140,16 @@ export const routes = [{
 			path: '/config',
 			name: '轮播图',
 			component: config
+		}
+		,{
+			path: '/yaopinyujing',
+			name: '药品预警',
+			component: yaopinyujing
+		}
+		,{
+			path: '/caigoujianyi',
+			name: '采购建议',
+			component: caigoujianyi
 		}
 		]
 	},
