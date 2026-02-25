@@ -56,6 +56,14 @@
 					</el-col>
 
 					<el-col :span="24">
+						<el-form-item label="最低库存阈值" prop="zuidikucunyuzhi">
+							<el-input class="list_inp" v-model.number="form.zuidikucunyuzhi" placeholder="最低库存阈值"
+                                type="number"
+								:readonly="!isAdd||disabledForm.zuidikucunyuzhi?true:false" />
+						</el-form-item>
+					</el-col>
+
+					<el-col :span="24">
 						<el-form-item label="新增时间" prop="xinzengshijian">
 							<el-date-picker
 								class="list_date"
@@ -118,6 +126,7 @@
         youxiaoqi : false,
         danjia : false,
         kucun : false,
+        zuidikucunyuzhi : false,
         xinzengshijian : false,
         beizhu : false,
 	})
@@ -141,6 +150,9 @@
 		],
 		kucun: [
 			{required: true,message: '请输入',trigger: 'blur'}, 
+			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
+		],
+		zuidikucunyuzhi: [
 			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
 		],
 		xinzengshijian: [
@@ -167,6 +179,7 @@
 			youxiaoqi: '',
 			danjia: '',
 			kucun: '',
+			zuidikucunyuzhi: '',
 			xinzengshijian: '',
 			beizhu: '',
 		}
@@ -241,6 +254,11 @@
 				if(x=='kucun'){
 					form.value.kucun = row[x];
 					disabledForm.value.kucun = true;
+					continue;
+				}
+				if(x=='zuidikucunyuzhi'){
+					form.value.zuidikucunyuzhi = row[x];
+					disabledForm.value.zuidikucunyuzhi = true;
 					continue;
 				}
 				if(x=='xinzengshijian'){

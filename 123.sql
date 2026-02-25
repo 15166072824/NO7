@@ -535,6 +535,7 @@ CREATE TABLE `yaopinxinxi`  (
   `youxiaoqi` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '有效期',
   `danjia` double NULL DEFAULT NULL COMMENT '单价',
   `kucun` int(11) NOT NULL COMMENT '库存',
+  `zuidikucunyuzhi` int(11) NULL DEFAULT NULL COMMENT '最低库存阈值',
   `xinzengshijian` datetime(0) NULL DEFAULT NULL COMMENT '新增时间',
   `beizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE
@@ -543,16 +544,16 @@ CREATE TABLE `yaopinxinxi`  (
 -- ----------------------------
 -- Records of yaopinxinxi
 -- ----------------------------
-INSERT INTO `yaopinxinxi` VALUES (1, '2025-03-27 15:44:24', '药品名称1', '规格1', '2025-03-27', '有效期1', 1, 1, '2025-03-27 15:44:24', '备注1');
-INSERT INTO `yaopinxinxi` VALUES (2, '2025-03-27 15:44:24', '药品名称2', '规格2', '2025-03-27', '有效期2', 2, 2, '2025-03-27 15:44:24', '备注2');
-INSERT INTO `yaopinxinxi` VALUES (3, '2025-03-27 15:44:24', '药品名称3', '规格3', '2025-03-27', '有效期3', 3, 3, '2025-03-27 15:44:24', '备注3');
-INSERT INTO `yaopinxinxi` VALUES (4, '2025-03-27 15:44:24', '药品名称4', '规格4', '2025-03-27', '有效期4', 4, 4, '2025-03-27 15:44:24', '备注4');
-INSERT INTO `yaopinxinxi` VALUES (5, '2025-03-27 15:44:24', '药品名称5', '规格5', '2025-03-27', '有效期5', 5, 5, '2025-03-27 15:44:24', '备注5');
-INSERT INTO `yaopinxinxi` VALUES (6, '2025-03-27 15:44:24', '药品名称6', '规格6', '2025-03-27', '有效期6', 6, 6, '2025-03-27 15:44:24', '备注6');
-INSERT INTO `yaopinxinxi` VALUES (7, '2025-03-27 15:44:24', '药品名称7', '规格7', '2025-03-27', '有效期7', 7, 7, '2025-03-27 15:44:24', '备注7');
-INSERT INTO `yaopinxinxi` VALUES (8, '2025-03-27 15:44:24', '药品名称8', '规格8', '2025-03-27', '有效期8', 8, 8, '2025-03-27 15:44:24', '备注8');
-INSERT INTO `yaopinxinxi` VALUES (9, '2025-03-27 15:44:24', '药品名称9', '规格9', '2025-03-27', '有效期9', 9, 9, '2025-03-27 15:44:24', '备注9');
-INSERT INTO `yaopinxinxi` VALUES (10, '2025-03-27 15:44:24', '药品名称10', '规格10', '2025-03-27', '有效期10', 10, 20, '2025-03-27 15:44:24', '备注10');
+INSERT INTO `yaopinxinxi` VALUES (1, '2025-03-27 15:44:24', '药品名称1', '规格1', '2025-03-27', '有效期1', 1, 1, 10, '2025-03-27 15:44:24', '备注1');
+INSERT INTO `yaopinxinxi` VALUES (2, '2025-03-27 15:44:24', '药品名称2', '规格2', '2025-03-27', '有效期2', 2, 2, 10, '2025-03-27 15:44:24', '备注2');
+INSERT INTO `yaopinxinxi` VALUES (3, '2025-03-27 15:44:24', '药品名称3', '规格3', '2025-03-27', '有效期3', 3, 3, 10, '2025-03-27 15:44:24', '备注3');
+INSERT INTO `yaopinxinxi` VALUES (4, '2025-03-27 15:44:24', '药品名称4', '规格4', '2025-03-27', '有效期4', 4, 4, 10, '2025-03-27 15:44:24', '备注4');
+INSERT INTO `yaopinxinxi` VALUES (5, '2025-03-27 15:44:24', '药品名称5', '规格5', '2025-03-27', '有效期5', 5, 5, 10, '2025-03-27 15:44:24', '备注5');
+INSERT INTO `yaopinxinxi` VALUES (6, '2025-03-27 15:44:24', '药品名称6', '规格6', '2025-03-27', '有效期6', 6, 6, 10, '2025-03-27 15:44:24', '备注6');
+INSERT INTO `yaopinxinxi` VALUES (7, '2025-03-27 15:44:24', '药品名称7', '规格7', '2025-03-27', '有效期7', 7, 7, 10, '2025-03-27 15:44:24', '备注7');
+INSERT INTO `yaopinxinxi` VALUES (8, '2025-03-27 15:44:24', '药品名称8', '规格8', '2025-03-27', '有效期8', 8, 8, 10, '2025-03-27 15:44:24', '备注8');
+INSERT INTO `yaopinxinxi` VALUES (9, '2025-03-27 15:44:24', '药品名称9', '规格9', '2025-03-27', '有效期9', 9, 9, 10, '2025-03-27 15:44:24', '备注9');
+INSERT INTO `yaopinxinxi` VALUES (10, '2025-03-27 15:44:24', '药品名称10', '规格10', '2025-03-27', '有效期10', 10, 20, 15, '2025-03-27 15:44:24', '备注10');
 
 -- ----------------------------
 -- Table structure for yisheng
@@ -694,5 +695,47 @@ INSERT INTO `zhenduanbingli` VALUES (10, '2025-03-27 15:44:24', '11111111110', '
 INSERT INTO `zhenduanbingli` VALUES (11, '2025-03-27 16:20:25', '1743063617739', '医生账号1', '19819881111', 'file/1743063623763.docx', '2025-03-27 16:20:17', '11', '13623666666', '<p>111</p>');
 INSERT INTO `zhenduanbingli` VALUES (12, '2025-04-24 15:46:06', '1745480759774', '123', '13646446880', '', '2025-04-24 15:45:59', '123456', '19558692219', '<p>11</p>');
 INSERT INTO `zhenduanbingli` VALUES (13, '2025-05-08 10:16:51', '1746670607518', '123', '13646446880', '', '2025-05-08 10:16:47', '123456', '19558692219', '<p>1</p>');
+
+-- ----------------------------
+-- Table structure for kucunyujing
+-- ----------------------------
+DROP TABLE IF EXISTS `kucunyujing`;
+CREATE TABLE `kucunyujing`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `addtime` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `yaopinxinxi_id` bigint(20) NOT NULL COMMENT '药品id',
+  `yaopinmingcheng` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '药品名称',
+  `guige` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '规格',
+  `dangqiankucun` int(11) NULL DEFAULT NULL COMMENT '当前库存',
+  `zuidikucunyuzhi` int(11) NULL DEFAULT NULL COMMENT '最低库存阈值',
+  `yujingneirong` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '预警内容',
+  `chulizhuangtai` int(11) NULL DEFAULT 0 COMMENT '处理状态 0-未处理 1-已处理',
+  `yujingshijian` datetime(0) NULL DEFAULT NULL COMMENT '预警时间',
+  `chulishijian` datetime(0) NULL DEFAULT NULL COMMENT '处理时间',
+  `chuliren` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '处理人',
+  `beizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '库存预警' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Table structure for caigoujianyi
+-- ----------------------------
+DROP TABLE IF EXISTS `caigoujianyi`;
+CREATE TABLE `caigoujianyi`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `addtime` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `yaopinxinxi_id` bigint(20) NOT NULL COMMENT '药品id',
+  `yaopinmingcheng` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '药品名称',
+  `guige` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '规格',
+  `danjia` double NULL DEFAULT NULL COMMENT '单价',
+  `dangqiankucun` int(11) NULL DEFAULT NULL COMMENT '当前库存',
+  `zuidikucunyuzhi` int(11) NULL DEFAULT NULL COMMENT '最低库存阈值',
+  `yuechukuliang` int(11) NULL DEFAULT NULL COMMENT '月出库量',
+  `jianyicaigoushuliang` int(11) NULL DEFAULT NULL COMMENT '建议采购数量',
+  `shengchengshijian` datetime(0) NULL DEFAULT NULL COMMENT '生成时间',
+  `zhuangtai` int(11) NULL DEFAULT 0 COMMENT '状态 0-待处理 1-已确认',
+  `beizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '采购建议' ROW_FORMAT = Dynamic;
 
 SET FOREIGN_KEY_CHECKS = 1;
