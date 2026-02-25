@@ -90,6 +90,12 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	private Integer kucun;
 	
 	/**
+	 * 最低库存阈值
+	 */
+					
+	private Integer zuidikucunyuzhi;
+	
+	/**
 	 * 新增时间
 	 */
 				
@@ -192,6 +198,18 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	 */
 	public Integer getKucun() {
 		return kucun;
+	}
+	/**
+	 * 设置：最低库存阈值
+	 */
+	public void setZuidikucunyuzhi(Integer zuidikucunyuzhi) {
+		this.zuidikucunyuzhi = zuidikucunyuzhi;
+	}
+	/**
+	 * 获取：最低库存阈值
+	 */
+	public Integer getZuidikucunyuzhi() {
+		return zuidikucunyuzhi;
 	}
 	/**
 	 * 设置：新增时间

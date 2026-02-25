@@ -2,6 +2,32 @@
 	<div class="home_view">
 		<div class="projectTitle">欢迎使用 {{projectName}}</div>
 		<div class="count_list">
+			<el-collapse-transition>
+				<el-card v-show="countTypeList.closekucunyujingCountType" class="card_view count-item alert-card" @click="goToYujing">
+					<template #header>
+						<div class="index_card_head">
+							<div class="card_head_title">
+								库存预警
+							</div>
+							<div class="card_head_right">
+								<el-icon @click.stop="countTypeClick('hiddenkucunyujingCountType')" class="showIcons"
+									:class="countTypeList.hiddenkucunyujingCountType?'showIcons1':''">
+									<ArrowUpBold />
+								</el-icon>
+								<el-icon @click.stop="countTypeClick('closekucunyujingCountType')" class="closeIcons">
+									<CloseBold />
+								</el-icon>
+							</div>
+						</div>
+					</template>
+					<el-collapse-transition>
+						<div class="count_item" v-show="countTypeList.hiddenkucunyujingCountType">
+							<div class="count_title">待处理预警</div>
+							<div class="count_num alert-num">{{kucunyujingCount}}</div>
+						</div>
+					</el-collapse-transition>
+				</el-card>
+			</el-collapse-transition>
 			<el-collapse-transition v-if="btnAuth('yaopinxinxi','首页总数')">
 				<el-card v-show="countTypeList.closeyaopinxinxiCountType" class="card_view count-item">
 					<template #header>
@@ -173,6 +199,9 @@
 	const countTypeList = ref({
 	})
 	const getCountList=()=>{
+		countTypeList.value.closekucunyujingCountType = true
+		countTypeList.value.hiddenkucunyujingCountType = true
+		getkucunyujingCount()
 		countTypeList.value.closeyaopinxinxiCountType = true
 		countTypeList.value.hiddenyaopinxinxiCountType = true
 		if(btnAuth('yaopinxinxi','首页总数')){
@@ -188,6 +217,20 @@
 		if(btnAuth('chufangxinxi','首页总数')){
 			getchufangxinxiCount()
 		}
+	}
+	import { useRouter } from 'vue-router';
+	const router = useRouter();
+	const goToYujing = () => {
+		router.push('/kucunyujing');
+	}
+	const kucunyujingCount = ref(0)
+	const getkucunyujingCount = () => {
+		context?.$http({
+			url:'kucunyujing/count?chulizhuangtai=未处理',
+			method: 'get'
+		}).then(res=>{
+			kucunyujingCount.value = res.data.data
+		})
 	}
 	const yaopinxinxiCount = ref(0)
 	const getyaopinxinxiCount = () => {
@@ -790,6 +833,25 @@
   padding:5px 0;
   background: var(--theme20);
   border-radius:0px;
+}
+
+.home_view .count_list .card_view.alert-card {
+    border: 2px solid #f56c6c;
+    background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+    cursor: pointer;
+}
+.home_view .count_list .card_view.alert-card:hover {
+    box-shadow: 0 4px 12px rgba(245, 108, 108, 0.3);
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+}
+.home_view .count_list .card_view.alert-card .el-card__body .count_item .count_title {
+    background: #fef0f0;
+    color: #f56c6c;
+}
+.home_view .count_list .card_view.alert-card .el-card__body .count_item .count_num.alert-num {
+    color: #f56c6c;
+    font-size: 36px;
 }
 
 </style>
